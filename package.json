@@ -1,0 +1,1 @@
+{"name":"cutcheck-preview","version":"0.2.0","private":true,"scripts":{"test":"node test-local.cjs"},"devDependencies":{"xml-js":"1.6.11"}}

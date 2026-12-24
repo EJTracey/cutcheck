@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>CutCheck — SVG scale preflight</title>
+<style>
+:root{color-scheme:dark;--ink:#eff1ef;--muted:#a6b1b2;--line:#34413f;--accent:#b9f6be;--panel:#1a2422}*{box-sizing:border-box}body{margin:0;background:#101715;color:var(--ink);font-family:system-ui,-apple-system,sans-serif;line-height:1.5}main{max-width:1020px;margin:auto;padding:30px 22px 54px}header{display:flex;gap:12px;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:16px}.brand{font-weight:750;letter-spacing:-.06em;font-size:26px}.badge{font-size:12px;color:var(--accent);border:1px solid #41684c;padding:4px 10px;border-radius:100px}h1{font-size:clamp(30px,6vw,56px);line-height:1.03;letter-spacing:-.065em;margin:30px 0 12px}p{color:var(--muted);margin:8px 0 22px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}.small{font-size:13px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--accent)}h2{font-size:19px;margin:8px 0 15px}.drop{border:1px dashed #739678;border-radius:12px;padding:20px;text-align:center;background:#182b21;display:block;cursor:pointer;color:var(--ink)}.drop:focus-within{outline:3px solid var(--accent)}.drop input{max-width:100%;margin-top:12px}.name{font-size:13px;overflow-wrap:anywhere;margin-top:10px}.examples{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}button{cursor:pointer;color:var(--ink);background:#263633;border:1px solid #52635d;border-radius:8px;padding:10px 13px;font:inherit;font-size:14px}button:hover{border-color:var(--accent)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}label{font-size:14px;color:var(--muted);display:block;margin:12px 0 5px}input,select{color:var(--ink);font:inherit;min-width:0;background:#101715;border:1px solid var(--line);border-radius:8px;padding:10px;width:100%}.pair{display:grid;grid-template-columns:1fr 1fr;gap:9px}.status{border-radius:10px;padding:12px 14px;font-weight:750;margin:12px 0 18px;background:#2c3324;color:#ebd899}.status.match{background:#18412b;color:#b9f6be}.status.mismatch{background:#49282a;color:#ffbdbc}.metric{font-size:clamp(22px,4vw,32px);font-weight:700;letter-spacing:-.04em;overflow-wrap:anywhere}.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-block:1px solid var(--line);padding:16px 0;margin:15px 0}.facts span{display:block;font-size:12px;color:var(--muted)}.notes{font-size:14px;color:var(--muted);padding-left:20px}.notes li{margin:8px 0}.comparison{margin:16px 0;padding:14px;background:#121c18;border-radius:10px;border:1px solid var(--line)}.compare-label{display:flex;gap:8px;justify-content:space-between;font-size:13px;margin:7px 0;color:var(--muted)}.compare-label strong{color:var(--ink)}.track{height:13px;background:#283731;border-radius:3px;overflow:hidden}.bar{height:100%;min-width:0;border-radius:3px;transition:width .18s}.intended{background:#71817a}.actual{background:#b9f6be}.comparison.bad .actual{background:#ff9f9f}.comparison p{margin:10px 0 0;font-size:13px}.footer{font-size:12px;border-top:1px solid var(--line);padding-top:17px;margin-top:25px;color:var(--muted)}@media(max-width:680px){.cols{grid-template-columns:1fr}main{padding:20px 14px}.card{padding:16px}} 
+</style></head>
+<body><main><header><div class="brand">CutCheck.</div><div class="badge">PRIVATE BY DESIGN · SVG</div></header>
+<h1>Check the scale<br>before you cut.</h1><p>Check the exported sheet against the real size you expect, so you can catch mistakes before wasting material. No uploads or account needed.</p>
+<div class="cols"><section class="card"><div class="small">File and reference</div><h2>Choose your SVG</h2>
+<label class="drop" id="drop">Drop an SVG here or choose a file<input type="file" id="file" accept=".svg,image/svg+xml"></label><div class="name" id="filename" aria-live="polite">No file selected</div>
+<div class="examples"><button id="exampleCorrect" type="button">Try 1-inch sheet</button><button id="examplePx" type="button">Try 72px export</button><button id="exampleUnknown" type="button">Try responsive export</button></div>
+<h2 style="margin-top:25px">Intended sheet size</h2><div class="pair"><div><label for="expectedW">Width</label><input id="expectedW" type="number" min="0" step="any" placeholder="1"></div><div><label for="expectedH">Height</label><input id="expectedH" type="number" min="0" step="any" placeholder="1"></div></div>
+<label for="unit">Measurement unit</label><select id="unit"><option value="mm">Millimeters (mm)</option><option value="cm">Centimeters (cm)</option><option value="in">Inches (in)</option></select>
+<label for="dpi">Interpretation of SVG px / unitless dimensions</label><select id="dpi"><option value="96">96 units/in — CSS standard</option><option value="72">72 units/in — legacy Illustrator import</option></select>
+<label for="tolerance">Allowed sheet-size difference (mm)</label><input id="tolerance" type="number" min="0" step="any" value="0.1"><p style="font-size:12px;margin-bottom:0">A comparison threshold, not a machine or joint tolerance.</p></section>
+<section class="card" aria-labelledby="resultsTitle"><div class="small">Scale report</div><h2 id="resultsTitle">Your result</h2><div id="status" class="status" role="status">Choose an SVG to begin</div><div id="dimensions" class="metric">—</div><div class="comparison" id="comparison" hidden><div class="compare-label"><span>Expected width</span><strong id="barExpected">—</strong></div><div class="track"><div class="bar intended" id="expectedBar"></div></div><div class="compare-label"><span>Exported width</span><strong id="barActual">—</strong></div><div class="track"><div class="bar actual" id="actualBar"></div></div><p id="compareCaption">Width comparison only.</p></div><div class="facts"><div><span>Intended size</span><strong id="expected">—</strong></div><div><span>Scale vs intended</span><strong id="ratio">—</strong></div><div><span>Declared width / height</span><strong id="declared">—</strong></div><div><span>ViewBox</span><strong id="viewbox">—</strong></div></div><ul id="notes" class="notes"><li>Files are inspected as text, never rendered or uploaded.</li><li>Enter the intended physical dimensions to compare.</li></ul><p style="font-size:12px">This checks the SVG's declared viewport, not the geometry of individual pieces, printer settings, kerf, or physical fit. Do a calibrated machine check before fabrication.</p></section></div>
+<footer class="footer">CutCheck · v0.2 SVG-only release candidate · No account, no network requests, no edits to your file. PDF/DXF and individual part measurement are not supported.</footer></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const factors={mm:1,cm:10,in:25.4,pt:25.4/72,pc:25.4/6};
+function positive(n){return typeof n==='number'&&Number.isFinite(n)&&n>0}
+function lengthMm(s,dpi){
+  if(typeof s!=='string')return null;
+  const m=s.trim().match(/^([+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*(mm|cm|in|pt|pc|px)?$/i);
+  if(!m)return null;const n=Number(m[1]),u=(m[2]||'px').toLowerCase();
+  const result=n*(u==='px'?25.4/dpi:factors[u]);
+  return positive(n)&&positive(result)?result:null;
+}
+function inspect(text,dpi){
+  if(typeof text!=='string'||text.length>2000000)return {error:'File exceeds the 2 MB text limit.'};
+  if(/<!\s*(?:DOCTYPE|ENTITY)\b/i.test(text))return {error:'Unsupported XML declaration. Export a plain SVG without document type or external entities.'};
+  const root=new DOMParser().parseFromString(text,'image/svg+xml').documentElement;
+  if(root.localName==='parsererror'||root.localName!=='svg'||root.namespaceURI!=='http://www.w3.org/2000/svg')return {error:'Not a valid SVG document. Choose or export an SVG file.'};
+  let w=root.getAttribute('width'),h=root.getAttribute('height'),vb=root.getAttribute('viewBox'),warnings=[];
+  const style=root.getAttribute('style')||'';
+  if(/\b(?:width|height)\s*:/i.test(style)||root.querySelector('style')||/<\?xml-stylesheet\b/i.test(text))return {error:'CSS may control viewport size. Export an SVG with explicit dimensions and no stylesheet for this check.'};
+  let width=lengthMm(w,dpi),height=lengthMm(h,dpi);
+  if(width===null||height===null)warnings.push('Physical size cannot be determined from the declared dimensions. Export with absolute width and height, not responsive percentages or missing values.');
+  if(vb){
+    const nums=vb.trim().split(/[\s,]+/).map(Number);
+    if(nums.length!==4||nums.some(n=>!Number.isFinite(n))||!positive(nums[2])||!positive(nums[3]))return {error:'Invalid viewBox. Re-export a valid SVG.'};
+    if(width!==null&&height!==null&&Math.abs(Math.log(width/height)-Math.log(nums[2]/nums[3]))>0.001)warnings.push('The viewport and viewBox have different aspect ratios. Drawing content may be letterboxed, cropped or distorted depending on preserveAspectRatio.');
+  } else warnings.push('No viewBox declared. The report only compares the document size.');
+  if([w,h].some(v=>v&&/^\s*[+\d.eE-]+\s*(px)?\s*$/i.test(v)))warnings.push('Pixel or unitless values depend on the import convention. Confirm your cutter software uses the same units-per-inch setting.');
+  return {width,height,w,h,vb,warnings};
+}
+function evaluate(what,ew,eh,tol){
+  if(what.error)return {state:'unknown',label:'Needs review'};
+  if(!positive(what.width)||!positive(what.height)||!positive(ew)||!positive(eh)||!Number.isFinite(what.width/ew)||!Number.isFinite(what.height/eh)||!Number.isFinite(tol)||tol<0)return {state:'unknown',label:'More evidence needed'};
+  const dw=what.width-ew,dh=what.height-eh;
+  const match=Math.abs(dw)<=tol&&Math.abs(dh)<=tol;
+  return {state:match?'match':'mismatch',label:match?'Declared sheet size matches':'Declared sheet size differs',dw,dh,rx:what.width/ew,ry:what.height/eh};
+}
+let source=null,loadError=null;let loadId=0;
+const fmt=n=>Number.isFinite(n)?new Intl.NumberFormat('en-US',{maximumFractionDigits:4}).format(n):'—';
+function update(){
+  let status=$('status'),notes=$('notes'),dpi=Number($('dpi').value),u=$('unit').value,f=factors[u],
+      ew=$('expectedW').valueAsNumber*f,eh=$('expectedH').valueAsNumber*f,tol=$('tolerance').valueAsNumber;
+  let report=loadError?{error:loadError}:source===null?null:inspect(source,dpi);
+  $('expected').textContent=positive(ew)&&positive(eh)?fmt(ew)+' × '+fmt(eh)+' mm':'—';
+  let result=report?evaluate(report,ew,eh,tol):{state:'unknown',label:'Choose an SVG to begin'};
+  status.textContent=result.label;status.className='status '+result.state;
+  $('dimensions').textContent=report&&positive(report.width)&&positive(report.height)?fmt(report.width)+' × '+fmt(report.height)+' mm':'Unknown';
+  $('declared').textContent=report&&!report.error?(report.w||'missing')+' / '+(report.h||'missing'):'—';
+  $('viewbox').textContent=report?.vb||'—';$('ratio').textContent=Number.isFinite(result.rx)&&Number.isFinite(result.ry)?fmt(result.rx*100)+'% W / '+fmt(result.ry*100)+'% H':'—';
+  let comparison=$('comparison');
+  const measured=report?.width;
+  if(positive(measured)&&positive(ew)&&Number.isFinite(measured/ew)){
+    comparison.hidden=false;comparison.className='comparison '+(result.state==='mismatch'?'bad':'');
+    const max=Math.max(measured,ew);
+    $('expectedBar').style.width=fmt(ew/max*100)+'%';
+    $('actualBar').style.width=fmt(measured/max*100)+'%';
+    $('barExpected').textContent=fmt(ew)+' mm';
+    $('barActual').textContent=fmt(measured)+' mm';
+    $('compareCaption').textContent='Exported width is '+fmt(measured/ew*100)+'% of intended width. Height is checked separately.';
+  }else comparison.hidden=true;
+  let messages=report?.error?[report.error]:report?.warnings?.slice()||[];
+  if(result.state==='mismatch')messages.unshift('Difference: '+fmt(result.dw)+' mm width, '+fmt(result.dh)+' mm height. Recheck the export artboard dimensions and import unit setting before cutting.');
+  if(result.state==='match')messages.unshift('Both declared dimensions are within your comparison threshold. Verify the actual imported shape and a physical calibration cut separately.');
+  if(report&&!report.error&&(!positive(ew)||!positive(eh)))messages.push('Enter both intended dimensions, greater than zero.');
+  if(!Number.isFinite(tol)||tol<0)messages.push('Enter a non-negative comparison threshold.');
+  if(!report)messages.push('Select a local SVG; no file content leaves the browser.');
+  notes.replaceChildren(...messages.map(t=>{let li=document.createElement('li');li.textContent=t;return li}));
+}
+async function loadFile(file){
+  if(!file)return;let id=++loadId;source=null;loadError=null;
+  $('filename').textContent=file.name;
+  if(file.size>2000000){loadError='File is larger than the 2 MB limit.';update();return;}
+  try{let s=await file.text();if(id!==loadId)return;source=s;update()}catch(e){if(id!==loadId)return;loadError='Could not read this file.';update()}
+}
+function example(kind){
+  ++loadId;loadError=null;
+  source='<svg xmlns="http://www.w3.org/2000/svg" '+(kind==='correct'?'width="1in" height="1in" ':kind==='px'?'width="72px" height="72px" ':'width="100%" height="100%" ')+'viewBox="0 0 72 72"><rect width="72" height="72"/></svg>';
+  $('file').value='';$('filename').textContent='Built-in example: '+kind;$('expectedW').value='1';$('expectedH').value='1';$('unit').value='in';$('dpi').value='96';update();
+}
+$('file').addEventListener('change',e=>loadFile(e.target.files[0]));$('drop').addEventListener('dragover',e=>e.preventDefault());$('drop').addEventListener('drop',e=>{e.preventDefault();loadFile(e.dataTransfer.files[0])});
+for(const id of ['expectedW','expectedH','unit','dpi','tolerance'])$(id).addEventListener('input',update);
+$('exampleCorrect').onclick=()=>example('correct');$('examplePx').onclick=()=>example('px');$('exampleUnknown').onclick=()=>example('responsive');
+update();
+</script></body></html>
